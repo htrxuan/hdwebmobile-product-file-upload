@@ -3,7 +3,7 @@
 /**
  * Plugin Name: HDWebmobile Product File Upload
  * Plugin URI: https://hdwebmobile.com/plugins/hdwebmobile-product-file-upload/
- * Description: Let customers upload a file (photo, artwork, PDF) with a personalized product. There is no "accept all file types" setting -- the allowed types are always a hardcoded safe list, closing the unauthenticated-arbitrary-file-upload class found in a competing plugin.
+ * Description: Let customers upload a file (photo, artwork, PDF) with a personalized product. There is no "accept all file types" setting -- the allowed types are always a hardcoded safe list.
  * Version: 1.0.0
  * Author: htrxuan - Han Tran
  * Author URI: https://hdwebmobile.com/
