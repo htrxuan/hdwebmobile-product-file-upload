@@ -12,7 +12,7 @@ HDWebmobile Product File Upload adds a file-upload field to any product -- perfe
 
 ## Why this plugin exists
 
-A competing "Product Input Fields for WooCommerce" plugin had a critical unauthenticated arbitrary file upload vulnerability (CVE-2026-19089, CVSS 9.8): when its "accepted file types" setting was left blank, the plugin treated that as permission to accept *any* file type, including PHP scripts -- letting an unauthenticated attacker upload and potentially execute a script on the server. This plugin closes that exact failure mode by construction:
+The critical risk in file-upload plugins is unauthenticated arbitrary file upload: treating a blank "accepted file types" setting as permission to accept *any* file type, including PHP scripts, lets an attacker upload and potentially execute code on the server. This plugin closes that exact failure mode by construction:
 
 * There is no "accept all file types" setting anywhere in this plugin, at any level -- the full universe of acceptable types (JPG, PNG, GIF, WEBP, PDF) is a fixed list in the plugin's own code, not a database value. A product's configuration can only narrow this list, never widen it, and a misconfigured product with no valid type selected rejects every upload rather than accepting everything.
 * Every upload is independently verified against its *actual file content* using WordPress core's own `wp_check_filetype_and_ext()`, not just the filename extension the browser reports -- a script renamed to `photo.jpg` is rejected because its real content doesn't match an image.

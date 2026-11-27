@@ -7,10 +7,10 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * The one place a file from a customer's browser is ever accepted. This is the
- * exact surface CVE-2026-19089 broke: a competing plugin treated an empty/unset
- * "accepted types" setting as "accept everything," including .php -- letting an
- * unauthenticated visitor upload a script and (on a permissive host) execute it.
+ * The one place a file from a customer's browser is ever accepted. The classic failure
+ * here is treating an empty/unset "accepted types" setting as "accept everything,"
+ * including .php -- letting an unauthenticated visitor upload a script and (on a
+ * permissive host) execute it.
  * This class makes that failure mode structurally impossible:
  *
  * - self::ALLOWED_TYPES is the entire universe of file types this plugin will
