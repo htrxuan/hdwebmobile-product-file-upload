@@ -5,7 +5,7 @@ Tags: woocommerce, file upload, personalization, custom product, print on demand
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,6 +62,9 @@ The uploaded file's link appears on the cart, checkout review, order confirmatio
 3. The uploaded file link on the backend order screen.
 
 == Changelog ==
+
+= 1.0.1 =
+* Security: customer uploads are now stored in a private folder under unguessable names, and are only downloadable by shop staff, the customer who placed the order, or through the link in the order emails.
 
 = 1.0.0 =
 * Initial release: per-product file upload field with a hardcoded safe type allow-list, content-based type verification, hard file-size ceiling, and the uploaded file surfaced on cart, checkout, order confirmation, order emails, and the backend order screen.

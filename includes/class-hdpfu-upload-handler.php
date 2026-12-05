@@ -46,6 +46,8 @@ class HDPFU_Upload_Handler
         'asp', 'aspx', 'jsp', 'jspx', 'htaccess', 'htpasswd', 'svg', 'swf', 'js', 'html', 'htm',
     );
 
+    const DIR = 'hdpfu-private';
+
     const DEFAULT_MAX_SIZE_MB = 5;
     const MAX_ALLOWED_SIZE_MB = 20; // Hard ceiling -- a product can never be configured above this.
 
@@ -55,7 +57,8 @@ class HDPFU_Upload_Handler
      *                          intersected against ALLOWED_TYPES by HDPFU_Product -- this
      *                          method re-intersects anyway, trusting nothing).
      * @param int   $max_size_mb
-     * @return array|\WP_Error  array('url' => ..., 'file' => ..., 'type' => ...) or WP_Error.
+     * @return array|\WP_Error  array('path' => path inside the private folder, 'name' => original
+     *                          file name, 'type' => mime) or WP_Error.
      */
     public static function validate_and_store(array $file, array $type_keys, $max_size_mb)
     {
@@ -111,15 +114,61 @@ class HDPFU_Upload_Handler
             'mimes'     => $mime_map,
         );
 
+        // Customer files are private: they go to their own folder (closed to direct web
+        // access where the server honours .htaccess) under an unguessable name, and are only
+        // ever served through HDPFU_Download, which checks who is asking.
+        self::protect_dir();
+        $original     = $filename;
+        $file['name'] = strtolower(wp_generate_password(24, false, false)) . '-' . $filename;
+
+        add_filter('upload_dir', array(__CLASS__, 'private_upload_dir'));
         $uploaded = wp_handle_upload($file, $overrides);
+        remove_filter('upload_dir', array(__CLASS__, 'private_upload_dir'));
+
         if (isset($uploaded['error'])) {
             return new \WP_Error('hdpfu_handle_upload_failed', $uploaded['error']);
         }
 
         return array(
-            'url'  => $uploaded['url'],
-            'file' => $uploaded['file'],
+            'path' => ltrim(substr($uploaded['file'], strlen(self::base_dir())), '/\\'),
+            'name' => $original,
             'type' => $uploaded['type'],
         );
+    }
+
+    /** Absolute path of the private uploads folder. */
+    public static function base_dir()
+    {
+        $uploads = wp_upload_dir(null, false);
+        return trailingslashit($uploads['basedir']) . self::DIR;
+    }
+
+    /** upload_dir filter: move this one upload into the private folder. */
+    public static function private_upload_dir($dirs)
+    {
+        $dirs['path']   = $dirs['basedir'] . '/' . self::DIR . $dirs['subdir'];
+        $dirs['url']    = $dirs['baseurl'] . '/' . self::DIR . $dirs['subdir'];
+        $dirs['subdir'] = '/' . self::DIR . $dirs['subdir'];
+        return $dirs;
+    }
+
+    /** Create the private folder with deny rules and an empty index. */
+    private static function protect_dir()
+    {
+        $dir = self::base_dir();
+        if (file_exists($dir . '/.htaccess')) {
+            return;
+        }
+        global $wp_filesystem;
+        if (!function_exists('WP_Filesystem')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        WP_Filesystem();
+        if (!$wp_filesystem) {
+            return;
+        }
+        wp_mkdir_p($dir);
+        $wp_filesystem->put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n", FS_CHMOD_FILE);
+        $wp_filesystem->put_contents($dir . '/index.php', "<?php\n// Silence is golden.\n", FS_CHMOD_FILE);
     }
 }

@@ -80,10 +80,10 @@ final class HDPFU_Cart
 
     public function get_item_data($item_data, $cart_item)
     {
-        if (!empty($cart_item['hdpfu_upload']['url'])) {
+        if (!empty($cart_item['hdpfu_upload']['path'])) {
             $item_data[] = array(
                 'key'   => __('Uploaded File', 'hdwebmobile-product-file-upload'),
-                'value' => esc_html(basename($cart_item['hdpfu_upload']['file'])),
+                'value' => esc_html($cart_item['hdpfu_upload']['name']),
             );
         }
         return $item_data;
@@ -91,9 +91,12 @@ final class HDPFU_Cart
 
     public function add_order_line_item_meta($item, $cart_item_key, $values, $order)
     {
-        if (empty($values['hdpfu_upload']['url'])) {
+        if (empty($values['hdpfu_upload']['path'])) {
             return;
         }
-        $item->add_meta_data(__('Uploaded File', 'hdwebmobile-product-file-upload'), esc_url_raw($values['hdpfu_upload']['url']), true);
+        // The visible line shows the original file name; the private path stays hidden and the
+        // name is turned into an access-checked download link by HDPFU_Download.
+        $item->add_meta_data(HDPFU_Download::META_PATH, sanitize_text_field($values['hdpfu_upload']['path']), true);
+        $item->add_meta_data(__('Uploaded File', 'hdwebmobile-product-file-upload'), sanitize_file_name($values['hdpfu_upload']['name']), true);
     }
 }

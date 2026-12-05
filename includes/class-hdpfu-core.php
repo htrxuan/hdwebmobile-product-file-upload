@@ -36,6 +36,7 @@ final class HDPFU_Core
         require_once HDPFU_PLUGIN_DIR . 'includes/class-hdpfu-admin-fields.php';
         require_once HDPFU_PLUGIN_DIR . 'includes/class-hdpfu-frontend.php';
         require_once HDPFU_PLUGIN_DIR . 'includes/class-hdpfu-cart.php';
+        require_once HDPFU_PLUGIN_DIR . 'includes/class-hdpfu-download.php';
         require_once HDPFU_PLUGIN_DIR . 'includes/class-hdpfu-admin.php';
     }
 
@@ -49,6 +50,7 @@ final class HDPFU_Core
 
         HDPFU_Frontend::get_instance();
         HDPFU_Cart::get_instance();
+        HDPFU_Download::get_instance();
 
         if (is_admin()) {
             HDPFU_Admin_Fields::get_instance();
