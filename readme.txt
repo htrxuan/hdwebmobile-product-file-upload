@@ -1,8 +1,8 @@
 === HDWebmobile Product File Upload ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, file upload, personalization, custom product, print on demand
-Requires at least: 6.9
+Tags: file upload, personalization, custom product, print on demand, upload artwork
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.1
@@ -10,56 +10,75 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let customers upload a file with a personalized product. Accepted file types are always a hardcoded safe list -- never "allow all".
+Let customers upload a photo, artwork or PDF when they order a personalised product. Files stay private to you and the customer who ordered.
 
 == Description ==
 
-HDWebmobile Product File Upload adds a file-upload field to any product -- perfect for personalized items like custom mugs, printed t-shirts, or engraved gifts where the customer supplies their own photo, artwork, or PDF. The file is attached to the cart item and order, and shows up as a downloadable link on the order confirmation, order emails, and the backend order screen.
+Selling custom mugs, printed t-shirts, engraved gifts or photo prints? HDWebmobile Product File Upload adds an upload field to the product page, so the customer sends their photo, logo or PDF together with the order. No more chasing files by email.
 
-= Security by design =
-A serious class of bug in product file-upload tools is treating a blank "accepted file types" setting as permission to accept *any* file type, including PHP scripts (CWE-434, Unrestricted File Upload) -- letting an unauthenticated attacker upload and potentially execute a script on the server. This plugin closes that failure mode by construction:
-
-* There is no "accept all file types" setting anywhere in this plugin, at any level -- the full universe of acceptable types (JPG, PNG, GIF, WEBP, PDF) is a fixed list in the plugin's own code, not a database value. A product's configuration can only narrow this list, never widen it, and a misconfigured product with no valid type selected rejects every upload rather than accepting everything.
-* Every upload is independently verified against its *actual file content* using WordPress core's own `wp_check_filetype_and_ext()`, not just the filename extension the browser reports -- a script renamed to `photo.jpg` is rejected because its real content doesn't match an image.
-* A hardcoded denylist of dangerous extensions (`.php` and its variants, `.exe`, `.sh`, `.svg`, and others) is checked before anything else, as defense in depth on top of the allow-list.
-* Every file is processed through WordPress core's own `wp_handle_upload()`, never a hand-written upload routine.
+The file travels with the order: you see it on the order screen and in the new-order email, and the customer sees it on their order confirmation.
 
 = Key Features =
-* Add a file-upload field to any product, optional or required
-* Custom field label per product (e.g. "Upload your photo")
-* Choose which of the safe file types (JPG, PNG, GIF, WEBP, PDF) this product accepts
-* Configurable max file size per product, capped at a hard 20MB ceiling
-* Uploaded file appears as a link on the cart, checkout, order confirmation, order emails, and the backend order screen
+* Add an upload field to any product, optional or required
+* Your own field label per product (for example "Upload your photo")
+* Choose which file types each product accepts: JPG, PNG, GIF, WEBP or PDF
+* Maximum file size per product (up to 20 MB)
+* The file name links to the file on the cart, checkout, order confirmation, order emails and the order screen
 
-= Limitations (please read before installing) =
-* Only JPG, PNG, GIF, WEBP, and PDF are ever accepted -- there is no way to add other file types, by design
-* Simple products only in this version
+= Technical & Security Highlights =
+* **Private files.** Uploads are stored in a protected folder under random names. Only shop staff, the customer who placed the order, or the link in the order emails can download them.
+* **Only safe file types.** The list of accepted types is fixed in the plugin. A setting can narrow it, never widen it. Every file's real content is checked, not just its name.
+* **Built on WordPress and WooCommerce APIs.** Files go through WordPress core's own upload handling, and order data is saved through the WooCommerce order API, so it works with High-Performance Order Storage (HPOS).
+* **Nothing sent anywhere.** No external services, no tracking, no ads in your admin.
 
-= Enjoying this plugin? =
-If it helps your site, please consider [leaving an honest review on WordPress.org](https://wordpress.org/support/plugin/hdwebmobile-product-file-upload/reviews/#new-post) -- it helps other WordPress users find it. Found a problem or have an idea? Please [open a support topic](https://wordpress.org/support/plugin/hdwebmobile-product-file-upload/) first so it can be fixed.
+= Scope & Limitations =
+* Accepted types are JPG, PNG, GIF, WEBP and PDF only. Other types (for example SVG, ZIP or AI files) cannot be added, on purpose.
+* One file per product in this version.
+* Tested with simple products. Variable products are not officially supported yet.
+* Files are kept until you delete them. The plugin does not delete old uploads automatically.
+
+= Need help with your store? =
+This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. Questions about the plugin are always answered for free in the [support forum](https://wordpress.org/support/plugin/hdwebmobile-product-file-upload/). If you would like it set up or customised for your site, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). If the plugin helps you, an [honest review](https://wordpress.org/support/plugin/hdwebmobile-product-file-upload/reviews/#new-post) helps other store owners find it.
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-product-file-upload` directory, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
-3. Edit any product, and in the General tab check "File Upload", set a label, choose accepted types, and set a max size.
+1. In WordPress, go to Plugins > Add New, search for "HDWebmobile Product File Upload", then Install and Activate. WooCommerce must already be active.
+2. Edit a product. In the General tab, tick "File Upload", set a label, choose the accepted file types and the maximum size.
+3. Update the product. The upload field now shows on its product page.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and saves everything through the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+Yes. The upload happens on the product page, before the product goes into the cart, so it works the same with the block-based or the classic Cart and Checkout. The file is attached to the order when it is placed in either checkout.
+
+= Will it work with my theme? =
+The field is added through WooCommerce's standard product-page hook, so it works with classic themes and with block themes that use WooCommerce's "Add to Cart with Options" block. If your theme or page builder replaces the add-to-cart form with its own, the field may not appear. Ask in the support forum and include your theme name.
+
+= Where are the files stored, and who can see them? =
+In a private folder inside your uploads folder (`wp-content/uploads/hdpfu-private/`), under random names. They are not listed in the Media Library. Shop managers can open them from the order screen. The customer can open them from their account or order emails.
+
+= Can customers upload more than one file? =
+Not yet: one file per product per cart item.
 
 == How to Use ==
 
 = 1. Enable uploads on a product =
-Edit the product, go to the General tab, check "File Upload", optionally check "Required", and choose which file types to accept.
+Edit the product, go to the General tab, tick "File Upload", optionally tick "Required", and choose which file types to accept.
 
 = 2. Customers upload their file =
 On the product page, the customer sees the upload field above Add to Cart, with the accepted types and size limit shown.
 
 = 3. You see the file on the order =
-The uploaded file's link appears on the cart, checkout review, order confirmation, order emails, and the backend WooCommerce order screen.
+The file name links to the file on the cart, checkout, order confirmation, order emails and the WooCommerce order screen.
 
 == Screenshots ==
 
-1. The upload configuration on the product edit screen.
+1. The upload settings on the product edit screen.
 2. The file-upload field on the product page.
-3. The uploaded file link on the backend order screen.
+3. The uploaded file link on the order screen.
 
 == Changelog ==
 
@@ -67,4 +86,4 @@ The uploaded file's link appears on the cart, checkout review, order confirmatio
 * Security: customer uploads are now stored in a private folder under unguessable names, and are only downloadable by shop staff, the customer who placed the order, or through the link in the order emails.
 
 = 1.0.0 =
-* Initial release: per-product file upload field with a hardcoded safe type allow-list, content-based type verification, hard file-size ceiling, and the uploaded file surfaced on cart, checkout, order confirmation, order emails, and the backend order screen.
+* Initial release: per-product file upload field with a fixed list of safe file types, content-based type checks, a hard file-size limit, and the uploaded file shown on the cart, checkout, order confirmation, order emails and the order screen.
