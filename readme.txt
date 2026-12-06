@@ -29,7 +29,7 @@ The file travels with the order: you see it on the order screen and in the new-o
 * **Private files.** Uploads are stored in a protected folder under random names. Only shop staff, the customer who placed the order, or the link in the order emails can download them.
 * **Only safe file types.** The list of accepted types is fixed in the plugin. A setting can narrow it, never widen it. Every file's real content is checked, not just its name.
 * **Built on WordPress and WooCommerce APIs.** Files go through WordPress core's own upload handling, and order data is saved through the WooCommerce order API, so it works with High-Performance Order Storage (HPOS).
-* **Nothing sent anywhere.** No external services, no tracking, no ads in your admin.
+* **No store data sent anywhere.** No tracking and no ads in your admin; the only remote request is an optional WordPress.org plugin lookup (see External services).
 
 = Scope & Limitations =
 * Accepted types are JPG, PNG, GIF, WEBP and PDF only. Other types (for example SVG, ZIP or AI files) cannot be added, on purpose.
@@ -39,6 +39,10 @@ The file travels with the order: you see it on the order screen and in the new-o
 
 = Need help with your store? =
 This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. Questions about the plugin are always answered for free in the [support forum](https://wordpress.org/support/plugin/hdwebmobile-product-file-upload/). If you would like it set up or customised for your site, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). If the plugin helps you, an [honest review](https://wordpress.org/support/plugin/hdwebmobile-product-file-upload/reviews/#new-post) helps other store owners find it.
+
+== External services ==
+
+This plugin can connect to the WordPress.org Plugin Directory API (api.wordpress.org), but only after an administrator clicks "Look up on WordPress.org" on the WooCommerce > HDWebmobile page. The lookup asks which plugins by the author "htrxuan" are listed on WordPress.org, so newly released HDWebmobile plugins can be installed from that page. It runs at most twice a day, only while an administrator who can install plugins views that page, and it can be turned off again with "Stop looking up". The request contains only the author name, plus the information WordPress sends with every request (your site's address and WordPress version in the user agent). No store, order or customer data is sent. WordPress.org privacy policy: https://wordpress.org/about/privacy/
 
 == Installation ==
 
